@@ -1,3 +1,9 @@
+## [v1.13.1](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/releases/tag/v1.13.1) (2026-12-10)
+
+### Fix
+
+- **plots**: skip saved-log handler when the model is swapped (#53) ([`85163b4`](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/commit/85163b4abbed05f76c0eaa415f29421c924def83))
+
 ## [v1.13.0](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/releases/tag/v1.13.0) (2026-10-29)
 
 ### Feat
