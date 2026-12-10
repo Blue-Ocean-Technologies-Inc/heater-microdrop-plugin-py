@@ -209,7 +209,7 @@ class HeaterLogViewerController(Controller):
                 self.model.load(path)
                 return
 
-    @observe("model.saved_log_path")
+    @observe("model:saved_log_path")
     def _show_saved_log(self, event):
         """The backend finished writing a log (DATA_LOG_SAVED): browse to
         it and select it — the latest COMPLETE log, which on a mid-run
