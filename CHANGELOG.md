@@ -1,3 +1,9 @@
+## [v1.13.2](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/releases/tag/v1.13.2) (2026-12-15)
+
+### Fix
+
+- target the board's default heater when none is named (#54) ([`fad4cf3`](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/commit/fad4cf394798cb44bb88e1b821be6bfb8e7c4169))
+
 ## [v1.13.1](https://github.com/Blue-Ocean-Technologies-Inc/heater-microdrop-plugin-py/releases/tag/v1.13.1) (2026-12-10)
 
 ### Fix
