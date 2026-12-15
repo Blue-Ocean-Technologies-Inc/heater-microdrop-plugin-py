@@ -20,15 +20,16 @@ from peripheral_device_controller_base.firmware_upload_datamodels import (
 )
 
 # Local imports.
-from .consts import DEFAULT_HEATER, OW_RESERVED_KEYS, UPLOAD_FIRMWARE
+from .consts import OW_RESERVED_KEYS, UPLOAD_FIRMWARE
 
 
 class _HeaterCommand(BaseModel):
-    """Base for per-channel heater commands. ``heater`` defaults to the
-    configured fallback channel when a payload omits it."""
+    """Base for per-channel heater commands. ``heater`` names a channel on the
+    board; omitted (None) means the board's default heater. A blank name is
+    invalid."""
 
     model_config = ConfigDict(extra="forbid")
-    heater: str = DEFAULT_HEATER
+    heater: Optional[str] = Field(default=None, pattern=r"\S")
 
 
 class SetTemperatureData(_HeaterCommand):

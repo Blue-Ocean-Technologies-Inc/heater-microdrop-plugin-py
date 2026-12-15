@@ -8,10 +8,19 @@
 #
 # Thanks for using Microdrop open source!
 
-"""Hardware-free tests for the heater plot telemetry extractor + model."""
+"""Hardware-free tests for the heater plot telemetry extractor, model and
+commanded-value echo."""
+
+# Standard library imports.
+import json
+
+# Third-party imports.
+import pytest
 
 # Microdrop package imports.
+import template_status_and_controls.base_message_handler as base_handler_mod
 from heater_controls_ui.plots.consts import MAX_PLOT_POINTS
+from heater_controls_ui.plots.message_handler import HeaterPlotMessageHandler
 from heater_controls_ui.plots.model import HeaterPlotModel
 from heater_controls_ui.telemetry import telemetry_samples
 
@@ -249,3 +258,75 @@ def test_window_overflow_keeps_every_store_aligned():
     for store in (sensors, pids, pwms, setpoints):
         for column in store.values():
             assert len(column) == len(times)
+
+
+# --- HeaterPlotMessageHandler: commanded values ------------------------------
+
+#: (handler, payload fields) of each request that commands a duty.
+DUTY_REQUESTS = [
+    ("_on_set_pwm_triggered", {"pwm": 25}),
+    ("_on_start_stream_triggered", {"pid": False, "pwm": 25}),
+]
+
+
+@pytest.fixture
+def listener(monkeypatch):
+    """A plot listener without its dramatiq actor."""
+    monkeypatch.setattr(
+        base_handler_mod,
+        "generate_class_method_dramatiq_listener_actor",
+        lambda listener_name, class_method: None,
+    )
+    m = HeaterPlotModel()
+    m.apply({"temperatures": {"inlet": 25.0}})  # so the tick always samples
+
+    return HeaterPlotMessageHandler(model=m, name="test_heater_plot_listener")
+
+
+@pytest.mark.parametrize("handler,fields", DUTY_REQUESTS)
+@pytest.mark.parametrize(
+    "named,expected",
+    [({"heater": "heater1"}, {"heater1": [25.0]}), ({}, {})],
+    ids=["named", "unnamed"],
+)
+def test_duty_needs_a_heater_name_until_heaters_are_reported(
+    listener, handler, fields, named, expected
+):
+    getattr(listener, handler)(json.dumps({**named, **fields}))
+    listener.model.sample(now=0.0)
+
+    _times, _sensors, _pids, pwms, _setpoints = listener.model.snapshot()
+    assert pwms == expected
+
+
+@pytest.mark.parametrize("handler,fields", DUTY_REQUESTS)
+def test_unnamed_duty_goes_to_the_first_reported_heater(listener, handler, fields):
+    listener._on_heaters_available_triggered('["heater1", "tec1"]')
+    listener._on_set_pwm_triggered('{"heater": "heater1", "pwm": 60}')
+    listener.model.sample(now=0.0)
+
+    getattr(listener, handler)(json.dumps(fields))
+    listener.model.sample(now=1.0)
+
+    _times, _sensors, _pids, pwms, _setpoints = listener.model.snapshot()
+    assert pwms == {"heater1": [60.0, 25.0]}
+
+
+@pytest.mark.parametrize(
+    "handler,fields",
+    [
+        *DUTY_REQUESTS,
+        ("_on_set_temperature_triggered", {"temperature": 70}),
+        ("_on_start_stream_triggered", {"pid": True, "temperature": 70}),
+    ],
+)
+def test_command_for_an_unreported_heater_is_not_plotted(listener, handler, fields):
+    listener._on_heaters_available_triggered('["heater1"]')
+    listener._on_set_temperature_triggered('{"temperature": 40}')
+
+    getattr(listener, handler)(json.dumps({"heater": "tec1", **fields}))
+    listener.model.sample(now=0.0)
+
+    _times, _sensors, _pids, pwms, setpoints = listener.model.snapshot()
+    assert pwms == {}
+    assert setpoints == {"setpoint": [40.0]}

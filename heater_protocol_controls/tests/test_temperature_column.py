@@ -79,7 +79,7 @@ def _run_timed_out_step(monkeypatch, telemetry):
     return excinfo.value
 
 
-def test_timeout_reports_last_temperature_against_band(monkeypatch):
+def test_timeout_reports_last_temperatures_against_band(monkeypatch):
     error = _run_timed_out_step(
         monkeypatch,
         [
@@ -91,17 +91,28 @@ def test_timeout_reports_last_temperature_against_band(monkeypatch):
     )
 
     message = str(error)
-    assert "Heater tec1 did not reach 80 ± 1 °C within 120 s" in message
-    assert "last measured 78.7 °C (needs 79–81 °C)" in message
+    assert "The heater did not reach 80 ± 1 °C within 120 s" in message
+    assert "last measured: tec1 78.7 °C, tec2 80.2 °C (needs 79–81 °C)" in message
     assert isinstance(error.__cause__, TimeoutError)
+
+
+def test_timeout_reports_a_resistive_heater(monkeypatch):
+    error = _run_timed_out_step(
+        monkeypatch, [{"_frame": "PID_HEATER1", "pid_temperature": 78.7}]
+    )
+
+    message = str(error)
+    assert "last measured: heater1 78.7 °C (needs 79–81 °C)" in message
+    assert "tec1" not in message
+    assert "no PID temperature reading" not in message
 
 
 def test_timeout_without_telemetry_says_no_reading(monkeypatch):
     error = _run_timed_out_step(monkeypatch, [])
 
     message = str(error)
-    assert "Heater tec1 did not reach 80 ± 1 °C within 120 s" in message
-    assert "no temperature reading for tec1 arrived during the wait" in message
+    assert "The heater did not reach 80 ± 1 °C within 120 s" in message
+    assert "no PID temperature reading arrived during the wait" in message
     assert "last measured" not in message
     assert isinstance(error.__cause__, TimeoutError)
 
@@ -136,11 +147,7 @@ def test_on_step_publishes_and_waits(monkeypatch):
 
     topic, payload = pub[0]
     assert topic == PROTOCOL_SET_TEMPERATURE
-    assert json.loads(payload) == {
-        "heater": "tec1",
-        "temperature": 55.0,
-        "tolerance": 1.5,
-    }
+    assert json.loads(payload) == {"temperature": 55.0, "tolerance": 1.5}
     assert ctx.waited == (TEMPERATURE_REACHED, 30.0)
 
 
@@ -153,7 +160,7 @@ def test_pre_protocol_start_ensures_stream(monkeypatch):
     TemperatureHandler().on_pre_protocol_start(type("C", (), {"preview_mode": False})())
 
     assert [(topic, json.loads(payload)) for topic, payload in pub] == [
-        (ENSURE_STREAM, {"heater": "tec1", "sensor_group": None})
+        (ENSURE_STREAM, {})
     ]
 
 

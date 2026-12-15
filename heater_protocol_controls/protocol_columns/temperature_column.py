@@ -23,11 +23,12 @@ At protocol start the handler publishes ENSURE_STREAM, so telemetry streams
 for the whole run without restarting a stream already on; the end of the run
 stops it (STOP_STREAM with all_off).
 
-For a checked step the handler publishes PROTOCOL_SET_TEMPERATURE; the heater
-backend sets the target, watches the PID telemetry, and acks on
-TEMPERATURE_REACHED once within tolerance — which the step's ``ctx.wait_for``
-is blocking on. If that wait times out, the step's TELEMETRY mailbox supplies
-the last PID temperature so the failure says how far off the heater was.
+For a checked step the handler publishes PROTOCOL_SET_TEMPERATURE, naming no
+heater so the board's default one is driven; the heater backend sets the
+target, watches the PID telemetry, and acks on TEMPERATURE_REACHED once within
+tolerance — which the step's ``ctx.wait_for`` is blocking on. If that wait
+times out, the step's TELEMETRY mailbox supplies the last PID temperature of
+each heater that reported, so the failure says how far off it was.
 """
 
 # Standard library imports.
@@ -40,7 +41,6 @@ from traits.api import Bool, Float, List, Str
 # Microdrop package imports.
 from heater_controller.compensation import compensate_setpoint_from_preferences
 from heater_controller.consts import (
-    DEFAULT_HEATER,
     ENSURE_STREAM,
     PROTOCOL_SET_TEMPERATURE,
     STOP_STREAM,
@@ -111,20 +111,20 @@ class TemperatureSetpointSpinBoxView(DoubleSpinBoxColumnView):
         return flags
 
 
-def last_pid_temperature(ctx, heater):
+def last_pid_temperatures(ctx):
     """Drain the step's TELEMETRY mailbox and return the last PID temperature
-    reported for ``heater``, or None when none arrived during the step.
+    of each heater that reported during the step, as ``{heater: temperature}``.
 
     Reads the same ``pid_temperature`` of the ``PID_<HEATER>`` frames the
     backend's reached-watch compares against the target.
     """
-    temperature = None
+    temperatures = {}
 
     while True:
         try:
             payload = ctx.wait_for(TELEMETRY, timeout=0.0)
         except TimeoutError:
-            return temperature
+            return temperatures
 
         try:
             packet = json.loads(payload)
@@ -138,31 +138,30 @@ def last_pid_temperature(ctx, heater):
         frame = packet.get("_frame", "")
         reading = packet.get("pid_temperature")
 
-        if frame.lower() == f"pid_{heater.lower()}" and isinstance(
-            reading, (int, float)
-        ):
-            temperature = reading
+        if frame.startswith("PID_") and isinstance(reading, (int, float)):
+            temperatures[frame[len("PID_") :].lower()] = reading
 
 
-def temperature_not_reached_message(
-    heater, target, tolerance, timeout_s, last_temperature
-):
-    """Explain a reached-ack timeout: the last measured temperature against
-    the armed band, or that no reading arrived at all."""
+def temperature_not_reached_message(target, tolerance, timeout_s, last_temperatures):
+    """Explain a reached-ack timeout: each reporting heater's last measured
+    temperature against the armed band, or that no reading arrived at all."""
     summary = (
-        f"Heater {heater} did not reach {target:g} ± {tolerance:g} °C "
-        f"within {timeout_s:g} s"
+        f"The heater did not reach {target:g} ± {tolerance:g} °C within {timeout_s:g} s"
     )
 
-    if last_temperature is None:
+    if not last_temperatures:
         return (
-            f"{summary} — no temperature reading for {heater} arrived during "
-            f"the wait. The heater board may be disconnected or not streaming "
-            f"telemetry."
+            f"{summary} — no PID temperature reading arrived during the wait. "
+            f"The heater board may be disconnected or not streaming telemetry."
         )
 
+    readings = ", ".join(
+        f"{heater} {temperature:g} °C"
+        for heater, temperature in last_temperatures.items()
+    )
+
     return (
-        f"{summary} — last measured {last_temperature:g} °C "
+        f"{summary} — last measured: {readings} "
         f"(needs {target - tolerance:g}–{target + tolerance:g} °C)."
     )
 
@@ -177,7 +176,7 @@ class TemperatureHandler(BaseCompoundColumnHandler):
 
     priority = 20
     # TELEMETRY is only read after a reached-ack timeout, to report the last
-    # measured temperature instead of a generic "no reply".
+    # measured temperatures instead of a generic "no reply".
     wait_for_topics = [TEMPERATURE_REACHED, TELEMETRY]
     # Heating/cooling to a setpoint is slow, so default the ack-wait higher than
     # voltage/frequency (5 s) or magnet (10 s).
@@ -197,7 +196,7 @@ class TemperatureHandler(BaseCompoundColumnHandler):
 
         publish_message(
             topic=ENSURE_STREAM,
-            message=EnsureStreamData(heater=DEFAULT_HEATER).model_dump_json(),
+            message=EnsureStreamData().model_dump_json(exclude_none=True),
         )
 
     def on_step(self, row, ctx):
@@ -217,13 +216,7 @@ class TemperatureHandler(BaseCompoundColumnHandler):
 
         publish_message(
             topic=PROTOCOL_SET_TEMPERATURE,
-            message=json.dumps(
-                {
-                    "heater": DEFAULT_HEATER,
-                    "temperature": target,
-                    "tolerance": tolerance,
-                }
-            ),
+            message=json.dumps({"temperature": target, "tolerance": tolerance}),
         )
 
         if self.ack_time_s <= 0:
@@ -233,11 +226,7 @@ class TemperatureHandler(BaseCompoundColumnHandler):
             ctx.wait_for(TEMPERATURE_REACHED, timeout=self.ack_time_s)
         except TimeoutError as error:
             message = temperature_not_reached_message(
-                DEFAULT_HEATER,
-                target,
-                tolerance,
-                self.ack_time_s,
-                last_pid_temperature(ctx, DEFAULT_HEATER),
+                target, tolerance, self.ack_time_s, last_pid_temperatures(ctx)
             )
 
             raise TimeoutError(message) from error

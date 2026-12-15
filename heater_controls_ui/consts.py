@@ -14,6 +14,7 @@ from heater_controller.consts import (  # noqa: F401 (re-export)
     DATA_LOG_SAVED,
     DEVICE_NAME,
     DUMP_CONFIG,
+    HEATERS_AVAILABLE,
     SET_PWM,
     SET_TEMPERATURE,
     START_DEVICE_MONITORING,
@@ -41,12 +42,14 @@ plot_listener_name = f"{PKG}_plot_listener"
 # preference when Advanced Mode turns off); the plot listener taps telemetry
 # plus the COMMANDED values (requests published by the controls pane) — the
 # PID target for the green setpoint line and the open-loop duty echo, neither
-# of which appears in telemetry — plus the saved-log signal that auto-updates
-# the Log Viewer tab, and the protocol run state that throttles live redraws.
+# of which appears in telemetry — plus the reported heaters that resolve which
+# heater a command targets, the saved-log signal that auto-updates the Log
+# Viewer tab, and the protocol run state that throttles live redraws.
 ACTOR_TOPIC_DICT = {
     listener_name: [f"{DEVICE_NAME}/signals/#", ADVANCED_MODE_CHANGE],
     plot_listener_name: [
         TELEMETRY,
+        HEATERS_AVAILABLE,
         DATA_LOG_SAVED,
         SET_TEMPERATURE,
         SET_PWM,

@@ -72,16 +72,15 @@ def _demo_traffic():
     logger.info("Demo: sending 'whoami' (generic raw command) to the heater")
     publish_message(message="whoami", topic=SEND_COMMAND)
 
-    # Typed commands. Heater channel defaults to tec1 when omitted; the available
-    # channels are published on Heater/signals/heaters_available at connect.
-    logger.info("Demo: setting PWM on tec1 to 25%")
-    publish_message(message=json.dumps({"heater": "tec1", "pwm": 25}), topic=SET_PWM)
+    # Typed commands. Omitting "heater" targets the board's default (its first
+    # reported) heater; to target another, name one of the channels published on
+    # Heater/signals/heaters_available at connect.
+    logger.info("Demo: setting PWM on the default heater to 25%")
+    publish_message(message=json.dumps({"pwm": 25}), topic=SET_PWM)
 
     time.sleep(2)
-    logger.info("Demo: setting tec1 PID setpoint to 40C")
-    publish_message(
-        message=json.dumps({"heater": "tec1", "temperature": 40}), topic=SET_TEMPERATURE
-    )
+    logger.info("Demo: setting the default heater's PID setpoint to 40C")
+    publish_message(message=json.dumps({"temperature": 40}), topic=SET_TEMPERATURE)
 
 
 def main(args):

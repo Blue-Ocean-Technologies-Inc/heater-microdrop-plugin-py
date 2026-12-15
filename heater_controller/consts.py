@@ -37,8 +37,9 @@ DEVICE_ID_FRAGMENT = "heater"
 HEATER_BOARD_DEVICE_ID = "heater_board"
 BOARD_BAUDRATE = 115200
 
-# Heater channel targeted when a command payload omits one (mirrors the old UI
-# fallback). The set of real channels is discovered on connect and published on
+# Legacy fallback name for boards that report no heaters; not a default
+# selector: to target the board's default heater, omit the heater from the
+# payload. The real channels are discovered on connect and published on
 # HEATERS_AVAILABLE so a frontend can offer a selection dropdown.
 DEFAULT_HEATER = "tec1"
 
@@ -124,8 +125,9 @@ DUMP_CONFIG = f"{DEVICE_NAME}/requests/dump_config"
 # Write a config (JSON payload) onto the board's filesystem + reboot it.
 SAVE_CONFIG_TO_BOARD = f"{DEVICE_NAME}/requests/save_config_to_board"
 # Protocol step: set a PID target and block until the PID temperature is within
-# tolerance. Request payload {heater, temperature, tolerance}; the backend acks
-# on TEMPERATURE_REACHED once reached (so the protocol step can wait_for it).
+# tolerance. Request payload {heater, temperature, tolerance}, with heater
+# omitted for the board's default one; the backend acks on TEMPERATURE_REACHED
+# once reached (so the protocol step can wait_for it).
 PROTOCOL_SET_TEMPERATURE = f"{DEVICE_NAME}/requests/protocol_set_temperature"
 SET_TEMPERATURE = f"{DEVICE_NAME}/requests/set_temperature"
 SET_PWM = f"{DEVICE_NAME}/requests/set_pwm"
