@@ -84,30 +84,41 @@ class _FakeProxy(HeaterSerialProxy):
         self.armed = (heater, target, tolerance)
 
 
-def _run_protocol_set(proxy, heater="tec1"):
+def _run_protocol_set(proxy, **heater):
     service = HeaterCommandSetterService()
     service.proxy = proxy
     service.on_protocol_set_temperature_request(
-        _Msg(json.dumps({"heater": heater, "temperature": 60, "tolerance": 2}))
+        _Msg(json.dumps({**heater, "temperature": 60, "tolerance": 2}))
     )
     return proxy
 
 
 def test_protocol_handler_sets_target_and_arms_watch():
-    proxy = _run_protocol_set(_FakeProxy())  # no available list -> heater unchanged
+    proxy = _run_protocol_set(_FakeProxy(["heater1", "tec1"]), heater="tec1")
     assert "pid_tec1_enable" in proxy.sent
     assert "pid_tec1_60.0" in proxy.sent
     assert "stream_all" in proxy.sent  # ensure telemetry flows
     assert proxy.armed == ("tec1", 60.0, 2.0)
 
 
-def test_protocol_handler_resolves_default_heater_to_real_channel():
-    # The board reports "heater1"; the protocol's default "tec1" must be remapped
-    # so both the PID command and the watch target the real channel.
-    proxy = _run_protocol_set(_FakeProxy(available_heaters=["heater1"]), heater="tec1")
-    assert "pid_heater1_enable" in proxy.sent
-    assert "pid_heater1_60.0" in proxy.sent
+def test_protocol_handler_omitted_heater_is_the_first_reported():
+    # Both the PID command and the watch must target the resolved channel.
+    proxy = _run_protocol_set(_FakeProxy(["heater1", "tec1"]))
+    assert proxy.sent == ["pid_heater1_enable", "pid_heater1_60.0", "stream_all"]
     assert proxy.armed == ("heater1", 60.0, 2.0)
+
+
+def test_protocol_handler_refuses_unknown_heater(stream_state_published):
+    proxy = _run_protocol_set(_FakeProxy(["heater1"]), heater="tec1")
+    assert proxy.sent == []
+    assert proxy.armed is None
+    assert stream_state_published == []
+
+
+def test_protocol_handler_falls_back_when_no_heaters_reported():
+    proxy = _run_protocol_set(_FakeProxy())
+    assert proxy.sent == ["pid_tec1_enable", "pid_tec1_60.0", "stream_all"]
+    assert proxy.armed == ("tec1", 60.0, 2.0)
 
 
 def test_watch_matches_resolved_heater_frame(monkeypatch):

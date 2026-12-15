@@ -18,7 +18,7 @@ from traits.api import Bool, HasTraits, Instance, observe, provides
 from microdrop_utils.dramatiq_pub_sub_helpers import publish_message
 
 # Local imports.
-from ..consts import COMMAND_DELAY_SHORT, STREAM_STATE
+from ..consts import COMMAND_DELAY_SHORT, DEFAULT_HEATER, STREAM_STATE
 from ..data_logger import current_heater_logs_directory, heater_data_logger
 from ..datamodels import (
     EnsureStreamData,
@@ -87,25 +87,47 @@ class HeaterCommandSetterService(HasTraits):
     # ------------------------------------------------------------------
     def on_set_temperature_request(self, message):
         data = self._parse(SetTemperatureData, message)
+
         if data is None:
             return
+
+        heater = self._resolve_heater(data.heater)
+
+        if heater is None:
+            return
+
         if data.sensor_group:
-            cmd = f"pid_{data.heater}_{data.temperature}_{data.sensor_group}"
+            cmd = f"pid_{heater}_{data.temperature}_{data.sensor_group}"
         else:
-            cmd = f"pid_{data.heater}_{data.temperature}"
+            cmd = f"pid_{heater}_{data.temperature}"
+
         self._send(cmd)
 
     def on_set_pwm_request(self, message):
         data = self._parse(SetPwmData, message)
+
         if data is None:
             return
-        self._send(f"pwm_{data.heater}_{data.pwm}")
+
+        heater = self._resolve_heater(data.heater)
+
+        if heater is None:
+            return
+
+        self._send(f"pwm_{heater}_{data.pwm}")
 
     def on_set_pid_mode_request(self, message):
         data = self._parse(SetPidModeData, message)
+
         if data is None:
             return
-        self._send(f"pid_{data.heater}_{data.mode}")
+
+        heater = self._resolve_heater(data.heater)
+
+        if heater is None:
+            return
+
+        self._send(f"pid_{heater}_{data.mode}")
 
     def on_set_stream_request(self, message):
         data = self._parse(SetStreamData, message)
@@ -141,8 +163,15 @@ class HeaterCommandSetterService(HasTraits):
     # ------------------------------------------------------------------
     def on_start_stream_request(self, message):
         data = self._parse(StartStreamData, message)
+
         if data is None:
             return
+
+        heater = self._resolve_heater(data.heater)
+
+        if heater is None:
+            return
+
         # Stop any existing run mode first (legacy UI: pid_stop vs
         # stream_stop), then give the firmware task time to wind down.
         self._send("pid_stop" if self._pid_active else "stream_stop")
@@ -151,9 +180,9 @@ class HeaterCommandSetterService(HasTraits):
             # The setpoint command itself starts PID + its coupled stream —
             # there is no separate live "enable" in this flow.
             if data.sensor_group:
-                self._send(f"pid_{data.heater}_{data.temperature}_{data.sensor_group}")
+                self._send(f"pid_{heater}_{data.temperature}_{data.sensor_group}")
             else:
-                self._send(f"pid_{data.heater}_{data.temperature}")
+                self._send(f"pid_{heater}_{data.temperature}")
             self._pid_active = True
         else:
             self._send(
@@ -162,7 +191,7 @@ class HeaterCommandSetterService(HasTraits):
             self._pid_active = False
             if data.pwm is not None:
                 # Re-assert the staged open-loop duty on the fresh stream.
-                self._send(f"pwm_{data.heater}_{data.pwm}")
+                self._send(f"pwm_{heater}_{data.pwm}")
 
         self._stream_active = True
         self._start_data_log()
@@ -172,7 +201,8 @@ class HeaterCommandSetterService(HasTraits):
         already streams. No stop/delay transition and no PID change — an
         operator's running stream (and its PID mode) keeps going untouched."""
         data = self._parse(EnsureStreamData, message)
-        if data is None:
+
+        if data is None or self._resolve_heater(data.heater) is None:
             return
 
         if self._stream_active:
@@ -203,18 +233,15 @@ class HeaterCommandSetterService(HasTraits):
     # ------------------------------------------------------------------
     def on_protocol_set_temperature_request(self, message):
         data = self._parse(ProtocolSetTemperatureData, message)
+
         if data is None:
             return
-        # Resolve to a real board channel: the protocol's default ("tec1") often
-        # isn't what the board reports (e.g. "heater1"), which would make both the
-        # PID command and the reached-watch target the wrong channel.
-        heater = data.heater
-        available = self.proxy.available_heaters or []
-        if available and heater not in available:
-            heater = available[0]
-            logger.info(
-                f"Protocol heater '{data.heater}' not on board; using '{heater}'"
-            )
+
+        heater = self._resolve_heater(data.heater)
+
+        if heater is None:
+            return
+
         # Closed-loop toward the target and make sure telemetry is streaming so
         # the proxy can watch the PID temperature, then arm the ack watcher.
         self._send(f"pid_{heater}_enable")
@@ -243,6 +270,47 @@ class HeaterCommandSetterService(HasTraits):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+    def _resolve_heater(self, heater):
+        """Return the board channel a request targets, or None to refuse it.
+
+        An omitted heater (None) is the board's default: the FIRST heater it
+        reports, so the order of the board's reported heaters is significant.
+        A name the board does not report is refused, never redirected. A board
+        that reported no heaters (older firmware, or a config that could not
+        be parsed) leaves nothing to check against, so the given name, or
+        DEFAULT_HEATER when omitted, is used as is. With no heater board
+        connected (proxy is None) such requests are left to that other backend.
+        """
+
+        # The base only lets a request through with no proxy when another plugin's
+        # board announced itself as the heater, and that plugin serves the request.
+        if self.proxy is None:
+            target = "" if heater is None else f" for heater '{heater}'"
+            logger.debug(f"No heater board connected; request{target} ignored")
+
+            return None
+
+        available = self.proxy.available_heaters
+
+        if not available:
+            fallback = DEFAULT_HEATER if heater is None else heater
+            logger.warning(f"The board reported no heaters; using '{fallback}'")
+
+            return fallback
+
+        if heater is None:
+            return available[0]
+
+        if heater not in available:
+            logger.error(
+                f"Heater '{heater}' is not on the board (available: "
+                f"{', '.join(available)}); request ignored"
+            )
+
+            return None
+
+        return heater
+
     def _start_data_log(self):
         """Start a telemetry log for the stream just started, under the
         current experiment's heater_logs folder. Only a real stream
@@ -282,5 +350,11 @@ class HeaterCommandSetterService(HasTraits):
             return None
 
     def _send(self, command):
+
+        if self.proxy is None:
+            logger.debug(f"No heater board connected; '{command}' not sent")
+
+            return
+
         with self.proxy.transaction_lock:
             self.proxy.send_command(command)

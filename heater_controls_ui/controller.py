@@ -80,7 +80,7 @@ class HeaterControlsController(BaseStatusController):
     # ------------------------------------------------------------------ #
     def _heater_payload(self, **extra):
         """Payload including the selected heater (omitted when none selected, so
-        the backend applies its tec1 default)."""
+        the backend targets the board's first reported heater)."""
         payload = dict(extra)
         if self.model.selected_heater:
             payload["heater"] = self.model.selected_heater

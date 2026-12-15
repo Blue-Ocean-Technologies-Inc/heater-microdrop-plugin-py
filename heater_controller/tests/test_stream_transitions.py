@@ -48,6 +48,7 @@ def service(monkeypatch):
     markers in the sent-command list so ordering is assertable."""
     proxy = HeaterSerialProxy.__new__(HeaterSerialProxy)
     proxy.transaction_lock = threading.Lock()
+    proxy.available_heaters = ["tec1"]
     proxy.sent = []
     proxy.send_command = lambda cmd: proxy.sent.append(cmd)
     monkeypatch.setattr(svc_mod.time, "sleep", lambda s: proxy.sent.append("<sleep>"))
@@ -93,7 +94,42 @@ def test_start_stream_pid_requires_temperature(service):
     assert service.proxy.sent == []  # invalid payload rejected, no commands
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '{"heater": "heater1", "pid": true, "temperature": 50}',
+        '{"heater": "heater1", "pid": false, "pwm": 25}',
+    ],
+)
+def test_start_stream_unknown_heater_keeps_the_run_mode(
+    service, stream_state_published, payload
+):
+    service.on_start_stream_request(_Msg('{"pid": true, "temperature": 40}'))
+    service.proxy.sent.clear()
+    stream_state_published.clear()
+
+    service.on_start_stream_request(_Msg(payload))
+
+    # Refused before the stop half: the running stream is untouched.
+    assert service.proxy.sent == []
+    assert service._pid_active is True
+    assert service._stream_active is True
+    assert stream_state_published == []
+
+
+def test_stop_stream_ignores_the_heater_name(service):
+    service.on_stop_stream_request(_Msg('{"heater": "heater1", "all_off": true}'))
+    assert service.proxy.sent == ["stream_stop", "all_off"]
+
+
 # --- protocol-start ensure_stream (start only when not streaming) ------------
+
+
+def test_ensure_stream_unknown_heater_is_refused(service, stream_state_published):
+    service.on_ensure_stream_request(_Msg('{"heater": "heater1"}'))
+    assert service.proxy.sent == []
+    assert service._stream_active is False
+    assert stream_state_published == []
 
 
 def test_ensure_stream_from_idle_starts_plain_stream(service):
@@ -121,7 +157,6 @@ def test_ensure_stream_honours_sensor_group(service):
     ids=["plain_stream", "pid_stream", "protocol_pid_stream"],
 )
 def test_ensure_stream_leaves_running_stream_alone(service, start):
-    service.proxy.available_heaters = []
     service.proxy.set_temperature_target = lambda heater, target, tolerance: None
 
     start(service)
@@ -160,7 +195,6 @@ def test_ensure_stream_after_all_off_starts_again(service):
 
 
 def test_stream_state_published_on_each_change(service, stream_state_published):
-    service.proxy.available_heaters = []
     service.proxy.set_temperature_target = lambda heater, target, tolerance: None
 
     def states():
