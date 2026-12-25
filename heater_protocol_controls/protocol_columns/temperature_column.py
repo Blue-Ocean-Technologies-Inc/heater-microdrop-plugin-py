@@ -42,6 +42,7 @@ from traits.api import Bool, Float, List, Str
 from heater_controller.compensation import compensate_setpoint_from_preferences
 from heater_controller.consts import (
     ENSURE_STREAM,
+    INVALID_TEMP_THRESHOLD,
     PROTOCOL_SET_TEMPERATURE,
     STOP_STREAM,
     TELEMETRY,
@@ -112,7 +113,7 @@ class TemperatureSetpointSpinBoxView(DoubleSpinBoxColumnView):
 
 
 def last_pid_temperatures(ctx):
-    """Drain the step's TELEMETRY mailbox and return the last PID temperature
+    """Drain the step's TELEMETRY mailbox and return the last valid PID temperature
     of each heater that reported during the step, as ``{heater: temperature}``.
 
     Reads the same ``pid_temperature`` of the ``PID_<HEATER>`` frames the
@@ -138,21 +139,26 @@ def last_pid_temperatures(ctx):
         frame = packet.get("_frame", "")
         reading = packet.get("pid_temperature")
 
-        if frame.startswith("PID_") and isinstance(reading, (int, float)):
+        if (
+            frame.startswith("PID_")
+            and isinstance(reading, (int, float))
+            and reading > INVALID_TEMP_THRESHOLD
+        ):
             temperatures[frame[len("PID_") :].lower()] = reading
 
 
 def temperature_not_reached_message(target, tolerance, timeout_s, last_temperatures):
     """Explain a reached-ack timeout: each reporting heater's last measured
-    temperature against the armed band, or that no reading arrived at all."""
+    temperature against the armed band, or that no valid reading arrived."""
     summary = (
         f"The heater did not reach {target:g} ± {tolerance:g} °C within {timeout_s:g} s"
     )
 
     if not last_temperatures:
         return (
-            f"{summary} — no PID temperature reading arrived during the wait. "
-            f"The heater board may be disconnected or not streaming telemetry."
+            f"{summary} — no valid PID temperature reading arrived during the wait. "
+            f"The heater board or its sensor may be disconnected, or the board is not "
+            f"streaming telemetry."
         )
 
     readings = ", ".join(

@@ -13,7 +13,8 @@
 No Qt / traits / dramatiq here, so these are straightforward to unit-test.
 """
 
-INVALID_TEMP_THRESHOLD = -40  # telemetry sends sentinels below this when no reading
+# Microdrop package imports.
+from heater_controller.consts import INVALID_TEMP_THRESHOLD
 
 
 def resolve_selection(current, heaters):
@@ -129,10 +130,14 @@ def format_telemetry(data, pid_mode=False):
         return heater, updates
 
     # TEMP (and any other non-per-heater frame): the all-sensor snapshot.
+    # An invalid sensor keeps its place as "-": with every sensor invalid, no
+    # update at all would leave the old temperatures on screen.
     temps = data.get("temperatures") or {}
     if isinstance(temps, dict):
         parts = [
             f"{name}: {value:.1f} °C"
+            if value > INVALID_TEMP_THRESHOLD
+            else f"{name}: -"
             for name, value in temps.items()
             if isinstance(value, (int, float))
         ]

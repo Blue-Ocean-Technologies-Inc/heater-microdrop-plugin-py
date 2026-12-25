@@ -74,6 +74,19 @@ def test_format_telemetry_temp_frame_is_global_all_temps():
     assert out == {"all_temps_display": "B1: 27.8 °C, C1: 27.7 °C"}
 
 
+def test_format_telemetry_temp_frame_shows_invalid_sensors_as_dash():
+    _, out = format_telemetry(
+        {"_frame": "TEMP", "temperatures": {"inlet": -127.0, "outlet": 30.0}}
+    )
+    assert out == {"all_temps_display": "inlet: -, outlet: 30.0 °C"}
+
+
+def test_format_telemetry_all_sensors_invalid_still_updates_display():
+    # No update would leave the last valid temperatures on screen.
+    _, out = format_telemetry({"_frame": "TEMP", "temperatures": {"inlet": -127.0}})
+    assert out == {"all_temps_display": "inlet: -"}
+
+
 def test_format_telemetry_pwm_mode_ignores_pid_loop_duty():
     # In PWM mode the PID loop's pwm_percentage is 0 (PID disabled); the PWM
     # readout is echoed from the commanded value by the controller, not telemetry.
