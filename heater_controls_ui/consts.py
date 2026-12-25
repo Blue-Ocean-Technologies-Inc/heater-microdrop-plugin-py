@@ -8,6 +8,9 @@
 #
 # Thanks for using Microdrop open source!
 
+# Standard library imports.
+from pathlib import Path
+
 # Microdrop package imports.
 from device_viewer.consts import PROTOCOL_RUNNING
 from heater_controller.consts import (  # noqa: F401 (re-export)
@@ -32,6 +35,7 @@ from microdrop_style.colors import ERROR_COLOR, GREY, SUCCESS_COLOR
 # This module's package.
 PKG = ".".join(__name__.split(".")[:-1])
 PKG_name = PKG.title().replace("_", " ").replace("Ui", "UI")
+HEATER_TUTORIAL_HTML_PATH = Path(__file__).parent / "resources" / "heater.html"
 listener_name = f"{PKG}_listener"
 # The plots dock pane taps telemetry through its own listener.
 plot_listener_name = f"{PKG}_plot_listener"

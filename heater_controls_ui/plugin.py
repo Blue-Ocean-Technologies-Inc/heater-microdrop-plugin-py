@@ -15,6 +15,7 @@ from traits.api import List, observe
 # Microdrop package imports.
 from heater_controller.consts import HEATER_HWID, START_DEVICE_MONITORING
 from template_status_and_controls.base_plugin import BaseStatusPlugin
+from user_help_plugin.consts import TUTORIAL_ORDER_HARDWARE, TUTORIALS, TutorialEntry
 
 # Microdrop utils imports.
 from microdrop_utils.dramatiq_pub_sub_helpers import publish_message
@@ -23,7 +24,7 @@ from microdrop_utils.hardware_device_monitoring_helpers import (
 )
 
 # Local imports.
-from .consts import ACTOR_TOPIC_DICT, PKG, PKG_name
+from .consts import ACTOR_TOPIC_DICT, HEATER_TUTORIAL_HTML_PATH, PKG, PKG_name
 
 # Logger import.
 from logger.logger_service import get_logger
@@ -45,6 +46,16 @@ class HeaterControlsUiPlugin(BaseStatusPlugin):
     # rendered by the magnet plugin's shared Peripheral Settings pane).
     preferences_panes = List(contributes_to=PREFERENCES_PANES)
     preferences_categories = List(contributes_to=PREFERENCES_CATEGORIES)
+    tutorials = List(contributes_to=TUTORIALS)
+
+    def _tutorials_default(self):
+        return [
+            TutorialEntry(
+                title="Heater Tutorial",
+                path=HEATER_TUTORIAL_HTML_PATH,
+                order=TUTORIAL_ORDER_HARDWARE + 30,
+            )
+        ]
 
     def _preferences_panes_default(self):
         from .preferences import HeaterPreferencesPane
