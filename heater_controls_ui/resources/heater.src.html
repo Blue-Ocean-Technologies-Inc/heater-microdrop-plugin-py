@@ -429,6 +429,7 @@ target 2 °C higher, use <code>x + 2</code>. The controls below model just this 
 <h2>Caveats</h2>
 <div class="callout warn">
 <ul>
+  <li><strong>Turn streaming off before you close MicroDrop or unplug the board.</strong> Neither one tells the board to switch the heater off, so it may keep heating.</li>
   <li>The heater can remain hot after output is switched off. Watch the measured temperature and let the hardware cool before handling it.</li>
   <li>Turning off the <span class="ui">Set Temp</span> tick in a later step does not cool the sample.</li>
   <li>The entry range is a software limit. Use targets suited to your board, sensors, and experiment.</li>
