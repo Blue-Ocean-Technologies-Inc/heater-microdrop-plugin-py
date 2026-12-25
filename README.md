@@ -30,6 +30,8 @@ interactive examples, and troubleshooting.
   **Target Temp (°C)** and **Tolerance (°C)**. The step uses the board's default
   heater and waits for one PID reading in range. The default wait is 120 s.
   Change it in **Protocol Settings**. A timeout ends the run with an error.
+  A step without **Set Temp** leaves the last target active. When any run
+  ends, streaming stops and the board is asked to turn its outputs off.
 - **Change preferences.** Open **Edit ▸ Preferences... ▸ Heater Settings**
   for the setpoint warning. With **Edit ▸ Advanced Mode** enabled, this page
   also offers temperature setpoint compensation.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  (C) Copyright 2026-2026 Blue Ocean Technologies, Inc., Toronto, ON
+  (C) Copyright 2026 Blue Ocean Technologies, Inc., Toronto, ON
   All rights reserved.
 
   This software is provided without warranty under the terms of the AGPL-3.0
@@ -594,8 +594,8 @@ table.small td { overflow-wrap: anywhere; }
 <header class="hero" id="start">
   <h1>Heater Tutorial</h1>
   <p>Use the heater plugin when an experiment needs temperature control or a record of temperature over time.
-  The controls pane connects to the heater board, selects a channel, and lets you set a target temperature or a
-  manual output level. <span class="ui">Heater Plots</span> shows the readings as they arrive and opens saved logs.
+  The heater board is a separate USB device that drives one or more heaters (called channels) and reads temperature
+  sensors. In the controls pane you set a target temperature or a fixed output level. <span class="ui">Heater Plots</span> shows the readings as they arrive and opens saved logs.
   The protocol tree can also wait for the measured temperature before continuing a step.</p>
 </header>
 
@@ -604,6 +604,7 @@ table.small td { overflow-wrap: anywhere; }
 <ol class="steps">
   <li class="step" id="step-connect"><div class="step-text"><h4><span class="step-n">1</span> Find the board</h4>
     <p>Connect the heater board by USB. Open <span class="ui">View ▸ Heater Controls UI Dock Pane</span>.
+    MicroDrop looks for a board that is already plugged in when it starts.
     If <span class="ui">Connection</span> reads <strong>Inactive</strong>, click the heat icon in the status bar or use
     <span class="ui">Tools ▸ Peripherals ▸ Heater ▸ Search Connection</span>.
     A green heat icon and <strong>Active</strong> show that the board is connected.</p>
@@ -618,12 +619,13 @@ table.small td { overflow-wrap: anywhere; }
   <li class="step" id="step-heat"><div class="step-text"><h4><span class="step-n">3</span> Set a temperature and watch it change</h4>
     <p>Enter the temperature called for by your experiment in <span class="ui">Set temperature</span>. Click
     <span class="ui">PID Off</span> so it reads <span class="ui">PID On</span>. PID is feedback control that adjusts
-    the output using the measured temperature. Open <span class="ui">View ▸ Heater Plots</span>, select
+    the output using the measured temperature. In <span class="ui">Heater status</span> the temperature now moves
+    toward your target. Open <span class="ui">View ▸ Heater Plots</span>, select
     <span class="ui">Live</span>, and compare the measured curve with the <span class="ui">Setpoint</span> line.</p>
   </div></li>
   <li class="step" id="step-log"><div class="step-text"><h4><span class="step-n">4</span> Stop and review the log</h4>
     <p>Click <span class="ui">Stream On</span> so it reads <span class="ui">Stream Off</span>. This stops the
-    stream and asks the board to turn its outputs off. Open <span class="ui">Log Viewer</span> in
+    stream and asks the board to turn its outputs off. The heater needs time to cool. Open <span class="ui">Log Viewer</span> in
     <span class="ui">Heater Plots</span> to review the recorded temperatures.</p>
   </div></li>
 </ol>
@@ -669,11 +671,11 @@ table.small td { overflow-wrap: anywhere; }
 <table class="icons-table small">
 <thead><tr><th scope="col">Icon</th><th scope="col">Where and what it does</th></tr></thead>
 <tbody>
-  <tr id="icon-heater"><td class="icons"><span class="tbtn" role="img" aria-label="Heater Status"><svg class="ic" aria-hidden="true"><use href="#ic-mode_heat"/></svg></span></td><td><strong>Heater Status</strong>, in the status bar. Grey means <strong>Disconnected</strong>, green means <strong>Connected</strong>, and red means <strong>Halted (Fault)</strong>. Click to search for a connection.</td></tr>
+  <tr id="icon-heater"><td class="icons"><span class="tbtn" role="img" aria-label="Heater Status"><svg class="ic" aria-hidden="true"><use href="#ic-mode_heat"/></svg></span></td><td><strong>Heater Status</strong>, in the status bar. Grey means <strong>Disconnected</strong>, green means <strong>Connected</strong>, and red means <strong>Halted (Fault)</strong>. Click to search for a connection. The tooltip gives the state in words.</td></tr>
   <tr id="icon-fold"><td class="icons"><span class="tbtn" role="img" aria-label="Expanded"><svg class="ic" aria-hidden="true"><use href="#ic-expand_more"/></svg></span> <span class="tbtn" role="img" aria-label="Collapsed"><svg class="ic" aria-hidden="true"><use href="#ic-chevron_right"/></svg></span></td><td>Open or fold a section of the controls pane or firmware dialog.</td></tr>
   <tr id="icon-pause"><td class="icons"><span class="tbtn" role="img" aria-label="Pause the plot"><svg class="ic" aria-hidden="true"><use href="#ic-pause"/></svg></span> <span class="tbtn" role="img" aria-label="Resume the plot"><svg class="ic" aria-hidden="true"><use href="#ic-resume"/></svg></span></td><td><strong>Pause the plot / Resume the plot</strong>, in <span class="ui">Live</span>. Keep the visible history. Resuming leaves a gap for the pause.</td></tr>
   <tr id="icon-stop"><td class="icons"><span class="tbtn" role="img" aria-label="Stop plotting"><svg class="ic" aria-hidden="true"><use href="#ic-stop"/></svg></span> <span class="tbtn" role="img" aria-label="Start plotting again"><svg class="ic" aria-hidden="true"><use href="#ic-play"/></svg></span></td><td><strong>Stop plotting entirely / Start plotting again</strong>, in <span class="ui">Live</span>. Stop discards the plotted history. Start begins with new readings.</td></tr>
-  <tr id="icon-clear"><td class="icons"><span class="tbtn" role="img" aria-label="Clear the plotted history"><svg class="ic" aria-hidden="true"><use href="#ic-delete_sweep"/></svg></span></td><td><strong>Clear the plotted history</strong>, in <span class="ui">Live</span>. Reset the history and rescale the axes as readings arrive.</td></tr>
+  <tr id="icon-clear"><td class="icons"><span class="tbtn" role="img" aria-label="Clear the plotted history"><svg class="ic" aria-hidden="true"><use href="#ic-delete_sweep"/></svg></span></td><td><strong>Clear the plotted history</strong>, in <span class="ui">Live</span>. Reset the history and rescale the axes as readings arrive. Greyed out while the plot is paused or stopped.</td></tr>
   <tr id="icon-log-folder"><td class="icons"><span class="tbtn" role="img" aria-label="Choose the heater logs folder"><svg class="ic" aria-hidden="true"><use href="#ic-folder_open"/></svg></span></td><td><strong>Choose the heater logs folder</strong>, in <span class="ui">Log Viewer</span>.</td></tr>
   <tr id="icon-log-home"><td class="icons"><span class="tbtn" role="img" aria-label="Back to the current experiment&#x27;s heater logs"><svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg></span></td><td><strong>Back to the current experiment's heater logs (newest log)</strong>, in <span class="ui">Log Viewer</span>.</td></tr>
   <tr id="icon-log-refresh"><td class="icons"><span class="tbtn" role="img" aria-label="Re-scan the current folder for new logs"><svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg></span></td><td><strong>Re-scan the current folder for new logs</strong>, in <span class="ui">Log Viewer</span>.</td></tr>
@@ -701,7 +703,7 @@ table.small td { overflow-wrap: anywhere; }
   <dl class="facts"><dt>How to read it</dt><dd><p>Starting in Temp with PID off requests readings only. Starting in PWM also sends the stored duty. Starting with PID on sends the temperature target.</p></dd>
 </dl></article>
 <article class="term" id="heater-channel">
-  <h3>Heater <span class="where">Control</span></h3><p>Selects the board channel to which manual setpoint commands are sent. MicroDrop fills the list from the board and selects the first channel if the current selection is unavailable.</p>
+  <h3>Heater <span class="where">Control</span></h3><p>Selects the board channel to which manual setpoint commands are sent. MicroDrop fills the list from the board and selects the first channel if the current selection is unavailable. Names such as <code>tec1</code> come from the board's configuration.</p>
 </article>
 <article class="term" id="sensor-group">
   <h3>Sensors <span class="where">Control</span></h3><p>Selects which group the pane requests for streaming and feedback.</p>
@@ -711,7 +713,7 @@ table.small td { overflow-wrap: anywhere; }
 <article class="term" id="set-temperature">
   <h3>Set temperature <span class="where">Control</span></h3><p>The target temperature for feedback control in Temp mode.</p>
   <dl class="facts"><dt>Typical value</dt><dd><p>Starts at 40 °C. The box accepts 0 to 150 °C in 1 °C steps.</p></dd>
-  <dt>When to use it</dt><dd><p>Turn streaming and PID on for the target to be sent. A target already entered is sent when both are on.</p></dd>
+  <dt>When to use it</dt><dd><p>Turn streaming and PID on for the target to be sent. A target already entered is sent when both are on. With both on, a new value goes to the board as you change it.</p></dd>
 </dl></article>
 <article class="term" id="set-pwm">
   <h3>Set PWM <span class="where">Control</span></h3><p>The manual output duty, in percent. Available in PWM mode with PID off.</p>
@@ -719,7 +721,7 @@ table.small td { overflow-wrap: anywhere; }
   <dt>When to use it</dt><dd><p>For direct output control. Watch the temperature separately, since fixed duty gives no automatic temperature correction.</p></dd>
 </dl></article>
 <article class="term" id="fan">
-  <h3>Fan <span class="where">Control</span></h3><p>Switches the board's fan output. Starts off. The control is enabled with a connected, non-halted board that reports a TEC heater and with PID off. TEC means thermoelectric cooler.</p>
+  <h3>Fan <span class="where">Control</span></h3><p>Switches the board's fan output. Starts off. The control is enabled with a connected, non-halted board that reports a TEC heater and with PID off. TEC means thermoelectric cooler, a part that can heat one side and cool the other.</p>
 </article>
 <article class="term" id="pid-control">
   <h3>PID On / PID Off <span class="where">Control</span></h3><p>Turns temperature feedback control on or off. Starts off. Turning it on selects Temp and locks the mode switch.</p>
@@ -730,10 +732,12 @@ table.small td { overflow-wrap: anywhere; }
 </article>
 <article class="term" id="heater-duty">
   <h3>Heater PWM (%) <span class="where">Heater status</span></h3><p>The row's percent value is the reported duty during PID control or the most recent manual duty sent for that heater. It starts at <code>-</code>.</p>
-</article>
+  <dl class="facts"><dt>How to read it</dt><dd><p>The number stays on screen after you turn streaming off. It is the last value, not proof that the output is still on.</p></dd>
+</dl></article>
 <article class="term" id="all-temperatures">
   <h3>Show all temperatures <span class="where">Show all temperatures</span></h3><p>Unfold to see the sensor names and temperatures in °C. Starts folded. This snapshot updates from plain-stream temperature reports. Use the Live plot if the snapshot stops updating during PID control.</p>
-</article>
+  <dl class="facts"><dt>How to read it</dt><dd><p>A value far below zero, colder than −40 °C, means the board has no valid reading from that sensor. Check its connection. The plots leave such readings out.</p></dd>
+</dl></article>
 </section>
 
 <section class="part" id="plots-and-logs">
@@ -745,19 +749,19 @@ shows a rolling window. Click a legend entry in either tab to hide or show that 
   <h3>Plot navigation and image saving <span class="where">Plot toolbar in Live and Log Viewer</span></h3><p>Use Pan or Zoom to inspect part of the chart. Reset original view, Back to previous view, and Forward to next view navigate between views. Configure subplots adjusts layout. Save the figure writes a plot image.</p>
 </article>
 <article class="term" id="live-plot-choice">
-  <h3>Temp / Power / Both <span class="where">Heater Plots ▸ Live</span></h3><p>Choose the temperature chart, the PWM chart, or both. Starts at <strong>Both</strong>. The live view keeps up to 500 time points.</p>
+  <h3>Temp / Power / Both <span class="where">Heater Plots ▸ Live</span></h3><p>Choose the temperature chart, the PWM chart, or both. Starts at <strong>Both</strong>. The live view keeps up to 500 time points, about four minutes. Older readings leave the plot but stay in the log file.</p>
 </article>
 <article class="term" id="plot-temperature">
-  <h3>Temperature (°C) <span class="where">Live and Log Viewer</span></h3><p>Individual sensor readings are solid lines. Dashed PID lines show the readings used for feedback. The green <strong>Setpoint</strong> line shows the sent target when recorded or tracked. Compare these lines to see how the measured temperature follows the target.</p>
+  <h3>Temperature (°C) <span class="where">Live and Log Viewer</span></h3><p>Individual sensor readings are solid lines. Dashed PID lines show the readings used for feedback. The green <strong>Setpoint</strong> line shows the sent target when recorded or tracked. Compare these lines to see how the measured temperature follows the target. With compensation on, the Setpoint line shows the adjusted target. When PID stops, the PID and Setpoint lines stop too.</p>
 </article>
 <article class="term" id="plot-pwm">
-  <h3>PWM (%) <span class="where">Live ▸ Heater PWM</span></h3><p>Duty over time. <span class="ui">Power</span> selects this chart. The scale shows percent duty.</p>
+  <h3>PWM (%) <span class="where">Live ▸ Heater PWM</span></h3><p>Duty over time. <span class="ui">Power</span> selects this chart. The scale shows percent duty. It includes the duty you set by hand. The Log Viewer has no PWM chart.</p>
 </article>
 <article class="term" id="plot-time">
   <h3>Time (s) / Elapsed time (s) <span class="where">Live and Log Viewer</span></h3><p>The horizontal axis is in seconds. Live shows the rolling time trace. The saved plot uses the instrument clock when present to show elapsed time within the file.</p>
 </article>
 <article class="term" id="log-folder">
-  <h3>Folder <span class="where">Heater Plots ▸ Log Viewer</span></h3><p>Starts at the current experiment's <code>heater_logs</code> folder when available. Streaming writes timestamped <code>.jsonl</code> files there, one record per line. Changing experiments during streaming rolls the log into the new experiment's folder.</p>
+  <h3>Folder <span class="where">Heater Plots ▸ Log Viewer</span></h3><p>Starts at the current experiment's <code>heater_logs</code> folder when available. Streaming writes timestamped <code>.jsonl</code> files there, one record per line. The name is the start time, for example <code>20261224_143000.jsonl</code>. Each time the stream starts, a new file begins. Changing experiments during streaming rolls the log into the new experiment's folder.</p>
 </article>
 <article class="term" id="log-selection">
   <h3>Log <span class="where">Heater Plots ▸ Log Viewer</span></h3><p>Choose a file from the current folder. Opening a folder or refreshing selects the newest by last modification time. When MicroDrop finishes saving a log, the viewer selects that file.</p>
@@ -775,13 +779,13 @@ Click <span class="ui">Scan for sensors</span>. In <span class="ui">Sensors</spa
 use. In <span class="ui">Heater Assignments</span>, enter sensor names from <span class="ui">Available sensors</span>,
 separated by commas. Then choose how to save the edit.</p>
 <article class="term" id="config-source">
-  <h3>Config source <span class="where">Configure Sensors &amp; Heaters</span></h3><p><strong>No config loaded yet.</strong> changes to <strong>Live from board (dump_config).</strong> once the board sends its settings. <span class="ui">Refresh from board</span> reads them again. Refresh replaces unsaved edits and clears the scan result. A scan keeps edits.</p>
+  <h3>Config source <span class="where">Configure Sensors &amp; Heaters</span></h3><p><strong>No config loaded yet.</strong> changes to <strong>Live from board (dump_config).</strong> once the board sends its settings. <span class="ui">Refresh from board</span> reads them again. Refresh replaces unsaved edits and clears the scan result. A scan takes about three seconds and keeps edits.</p>
 </article>
 <article class="term" id="sensor-rom">
   <h3>ROM (hex) <span class="where">Sensors</span></h3><p>The sensor's fixed hardware ID, written in hexadecimal. Use it to tell devices apart.</p>
 </article>
 <article class="term" id="sensor-name">
-  <h3>Name <span class="where">Sensors</span></h3><p>The editable name used in assignments. Names must be unique. Blank names are left out when saving. The names <code>pin</code>, <code>conv_mode</code> and <code>resolution</code> are reserved.</p>
+  <h3>Name <span class="where">Sensors</span></h3><p>The editable name used in assignments. Names must be unique. Sensors with a blank name are left out of the saved configuration. The names <code>pin</code>, <code>conv_mode</code> and <code>resolution</code> are reserved.</p>
 </article>
 <article class="term" id="sensor-status">
   <h3>Status and scan counts <span class="where">Sensors</span></h3><p><strong>In config</strong> means listed by the board before a scan. <strong>On bus + in config</strong> means found and already listed.
@@ -795,10 +799,10 @@ separated by commas. Then choose how to save the edit.</p>
   <h3>Type <span class="where">Heater Assignments</span></h3><p>The type reported for that channel in the board configuration.</p>
 </article>
 <article class="term" id="assignment-sensors">
-  <h3>Sensors (comma-separated) <span class="where">Heater Assignments</span></h3><p>Sets which sensors are assigned to that heater. <strong>Available sensors</strong> lists the current 1-Wire names and the configured thermistor names. Use names exactly as listed.</p>
+  <h3>Sensors (comma-separated) <span class="where">Heater Assignments</span></h3><p>Sets which sensors are assigned to that heater. <strong>Available sensors</strong> lists the current 1-Wire names and the configured thermistor names. Use names exactly as listed. Naming a sensor is not enough: a heater uses it only when it is listed here.</p>
 </article>
 <article class="term" id="config-save">
-  <h3>Save to file / Save &amp; push to board <span class="where">Configure Sensors &amp; Heaters</span></h3><p><strong>Save to file</strong> writes a local JSON file, with <code>config.json</code> as the suggested name. <strong>Save &amp; push to board</strong> asks for confirmation, writes to the board, and reboots it. The board disconnects briefly. Check the push result at the bottom of the dialog.</p>
+  <h3>Save to file / Save &amp; push to board <span class="where">Configure Sensors &amp; Heaters</span></h3><p><strong>Save to file</strong> writes a local JSON file, with <code>config.json</code> as the suggested name. <strong>Save &amp; push to board</strong> asks for confirmation, writes to the board, and reboots it. The board disconnects briefly. Check the push result at the bottom of the dialog: <strong>✓ Config written to the board; it is rebooting.</strong> or <strong>✗ Push failed:</strong> and the reason.</p>
 </article>
 </section>
 
@@ -807,7 +811,9 @@ separated by commas. Then choose how to save the edit.</p>
 <p>Firmware is the software that runs on the heater board. Open
 <span class="ui">Tools ▸ Peripherals ▸ Heater ▸ Upload Firmware...</span>. In
 <span class="ui">Upload Heater Firmware</span>, choose the source, verify the board and port, then review the options.
-Click <span class="ui">Upload</span> and follow <span class="ui">Upload log</span>. Flashing can overwrite files on the board.</p>
+Click <span class="ui">Upload</span> and follow <span class="ui">Upload log</span>. Flashing can overwrite files on the board.
+The heater disconnects while the upload runs, so finish any heating first. You can also use this dialog to repair a board that no
+longer connects.</p>
 <article class="term" id="firmware-source">
   <h3>Firmware <span class="where">Firmware source</span></h3><p>Choose a firmware folder or a <code>.zip</code> bundle. The archive icon selects a zip. A zip is unpacked temporarily for upload. The dialog remembers your source selection.</p>
 </article>
@@ -839,7 +845,7 @@ Click <span class="ui">Upload</span> and follow <span class="ui">Upload log</spa
   <h3>Timeout (s) <span class="where">Options</span></h3><p>Stops an upload that runs longer than the number of seconds entered. Accepts 0 to 10,000 seconds. Starts at 0, which gives the upload no time limit.</p>
 </article>
 <article class="term" id="firmware-log">
-  <h3>Upload log <span class="where">Upload Heater Firmware</span></h3><p>Shows progress and the final result. Clicking <span class="ui">Close</span> during an upload opens an <strong>Upload in progress</strong> confirmation before requesting cancellation.</p>
+  <h3>Upload log <span class="where">Upload Heater Firmware</span></h3><p>Shows progress and the final result. A good upload ends with <strong>Upload finished successfully.</strong> Clicking <span class="ui">Close</span> during an upload opens an <strong>Upload in progress</strong> confirmation before requesting cancellation.</p>
 </article>
 </section>
 
@@ -850,8 +856,9 @@ Set the target and tolerance in that row. The protocol uses the board's first re
 or <code>tec1</code> if the board reports no channel list. This choice is independent of the
 <span class="ui">Heater</span> selection in the controls pane.</p>
 <article class="term" id="protocol-set-temp">
-  <h3>Set Temp <span class="where">Protocol tree</span></h3><p>Starts unchecked. A checked row sends a PID target and can wait for it. An unchecked row skips the target command and temperature wait. The target cell is editable when checked.</p>
-</article>
+  <h3>Set Temp <span class="where">Protocol tree</span></h3><p>Starts unchecked. A checked row sends a PID target and can wait for it. The target and tolerance cells are editable when it is checked.</p>
+  <dl class="facts"><dt>How to read it</dt><dd><p><strong>Unchecked does not mean “heater off”.</strong> An unchecked row sends nothing and does not wait. If an earlier step set a target, the heater keeps holding that target until a later checked step changes it or the run ends. To let the sample cool during the run, check the box and set a lower target.</p></dd>
+</dl></article>
 <article class="term" id="protocol-target">
   <h3>Target Temp (°C) <span class="where">Protocol tree</span></h3><p>The step's requested temperature before any compensation. Starts at 40.0 °C. Accepts 0 to 150 °C and displays one decimal place.</p>
 </article>
@@ -860,12 +867,14 @@ or <code>tec1</code> if the board reports no channel list. This choice is indepe
   <dl class="facts"><dt>How to read it</dt><dd><p>For a sent target of 40 °C and a tolerance of 1 °C, any PID reading from 39 to 41 °C, including the endpoints, is enough to end the wait. One matching reading is enough. The step has no extra hold time for temperature stability.</p></dd>
 </dl></article>
 <article class="term" id="protocol-wait-time">
-  <h3>Wait Time (s) <span class="where">Protocol Settings ▸ Column Ack Wait Times (0 = don't wait)</span></h3><p>The maximum time for the heater column to hear that the PID reading is in range. Open <span class="ui">Edit ▸ Preferences... ▸ Protocol Settings</span> to change it. The starting value is 120 seconds. Use 0 to send the target and continue immediately, or <strong>∞ (wait forever)</strong> to wait without a time limit.</p>
+  <h3>Wait Time (s) <span class="where">Protocol Settings ▸ Column Ack Wait Times (0 = don't wait)</span></h3><p>The maximum time for the heater column to hear that the PID reading is in range. Open <span class="ui">Edit ▸ Preferences... ▸ Protocol Settings</span> and find the <strong>Set Temp</strong> row to change it. The starting value is 120 seconds. Use 0 to send the target and continue immediately, or <strong>∞ (wait forever)</strong> to wait without a time limit.</p>
   <dl class="facts"><dt>How to read it</dt><dd><p>On timeout, the step fails with <strong>Protocol error</strong> and the run ends. The details give the sent target, tolerance and wait time, plus the last PID readings when available.</p></dd>
 </dl></article>
-<p>At run start, the heater column ensures that readings are streaming. An existing stream can continue.
-When a live run ends or aborts, the heater column stops streaming, closes the log, and asks the board to turn its outputs off.
-Preview skips these heater commands.</p>
+<div class="callout warn"><p><strong>Every run switches the heater off at the end.</strong> When a run finishes or is stopped,
+MicroDrop stops the stream, closes the log and asks the board to turn all outputs off. This also happens when no step has
+<span class="ui">Set Temp</span> checked, so a heater you started by hand goes off too.</p></div>
+<p>At the start of a run MicroDrop turns the readings on if they are off, so the whole run is logged. A stream that is already
+running continues. <span class="ui">Preview Mode</span> skips all heater commands.</p>
 </section>
 
 <section class="part" id="preferences">
@@ -879,8 +888,8 @@ Turn on <span class="ui">Edit ▸ Advanced Mode</span> before opening preference
   <h3>Use compensation (setpoint sent = f(base)) <span class="where">Heater Settings ▸ Advanced</span></h3><p>Starts unchecked. Turn it on to adjust the requested setpoint with a calibration formula, for example when the feedback sensor and the sample sit at different temperatures. It applies to both manual temperature targets and protocol targets. Turning Advanced Mode off clears the checkbox.</p>
 </article>
 <article class="term" id="compensation-formula">
-  <h3>Compensation: actual = f(expected) <span class="where">Heater Settings ▸ Advanced</span></h3><p>Enter a formula with <code>x</code> or <code>expected</code> standing for the requested temperature. The result is the target sent to the board. The starting formula, <code>x</code>, sends the request as entered.</p>
-  <dl class="facts"><dt>How to read it</dt><dd><p>For example, <code>x + 2</code> sends 42 °C from a request of 40 °C. Results are rounded to two decimal places and limited to 0–150 °C. If the formula cannot be read or produces an invalid number, MicroDrop sends the base target. The sensor readings stay in the board's units and the protocol tolerance stays the same width around the sent target.</p></dd>
+  <h3>Compensation: actual = f(expected) <span class="where">Heater Settings ▸ Advanced</span></h3><p>Enter a formula with <code>x</code> or <code>expected</code> standing for the requested temperature. The result is the target sent to the board. The starting formula, <code>x</code>, sends the request as entered. You can edit the field only when compensation is ticked.</p>
+  <dl class="facts"><dt>How to read it</dt><dd><p>For example, <code>x + 2</code> sends 42 °C from a request of 40 °C. Longer formulas work too, such as <code>1.04*x^2/100 + 0.9*x + 1.2</code>. If a formula cannot be used, the reason appears below the field. Results are rounded to two decimal places and limited to 0–150 °C. If the formula cannot be read or produces an invalid number, MicroDrop sends the base target. The sensor readings stay in the board's units and the protocol tolerance stays the same width around the sent target.</p></dd>
 </dl></article>
 </section>
 
@@ -955,8 +964,10 @@ target 2 °C higher, use <code>x + 2</code>. The controls below model just this 
 <article class="term" id="change-live-controls">
 <h3>Change a control while streaming</h3>
 <ul>
-  <li><strong>Change Sensors or PID.</strong> The board restarts the stream using the new choice.</li>
+  <li><strong>Change Sensors or PID.</strong> The board restarts the stream using the new choice. Readings pause for about a second.</li>
   <li><strong>Switch to PWM with PID off.</strong> The pane sends the stored duty immediately. Switching back to Temp sends no output command on its own. Enable PID to apply the temperature target, or turn streaming off to switch off the outputs.</li>
+  <li><strong>Turn PID off.</strong> Feedback control stops and the readings continue.</li>
+  <li><strong>Unplug the board or lose the connection.</strong> Logging continues in a new file once the board is back and streaming.</li>
   <li><strong>Pause, Stop or Clear in Live.</strong> These act on the plot. The board can continue streaming and logging.</li>
 </ul>
 </article>
@@ -968,12 +979,15 @@ target 2 °C higher, use <code>x + 2</code>. The controls below model just this 
 <thead><tr><th scope="col">What you see</th><th scope="col">Why</th><th scope="col">What to do</th></tr></thead>
 <tbody>
   <tr id="help-no-connection"><td><strong>Inactive</strong>, or the icon says <strong>Searching for device…</strong></td><td>MicroDrop has no heater connection yet, or a search is running.</td><td>Check the USB connection. When the search finishes, click the heater icon or use <strong>Search Connection</strong> again.</td></tr>
-  <tr id="help-halted"><td><strong>Halted (Fault)</strong> on the red status icon</td><td>The board reported overtemperature, a sensor failure, or a control task crash. PID is shown as off.</td><td>Check for heat and inspect the sensor setup before starting again. Use the board's reported error to identify the fault.</td></tr>
+  <tr id="help-halted"><td><strong>Halted (Fault)</strong> on the red status icon</td><td>The board reported overtemperature, a sensor failure, or a control task crash. PID is shown as off.</td><td>Check for heat and inspect the sensors first. The setpoints, sensor choice, fan and PID stay greyed out. Unplug the board's USB cable and plug it in again to clear the fault.</td></tr>
   <tr id="help-staged-stream"><td><strong>Streaming is off</strong> / “The change will apply when you start streaming.”</td><td>The pane stored your setpoint.</td><td>Start the stream. A temperature target also needs PID on.</td></tr>
   <tr id="help-staged-pid"><td><strong>PID control is off</strong> / “The change will apply when you Enable PID control.”</td><td>The stream is running, but the temperature target is staged.</td><td>Click <strong>PID Off</strong> to enable feedback control when ready.</td></tr>
   <tr id="help-scan-missing"><td><strong>Missing from bus</strong> or the scan says entries were <strong>not found on bus</strong></td><td>The scan did not see a configured 1-Wire ID.</td><td>Check the sensor connection, then click <strong>Scan for sensors</strong> again.</td></tr>
   <tr id="help-invalid-config"><td><strong>Invalid configuration</strong> / “The configuration can't be saved:”</td><td>The details name the invalid entry, for example a duplicate name or an assignment to an undefined sensor.</td><td>Correct the names or assignments using <strong>Available sensors</strong>, then save again.</td></tr>
   <tr id="help-config-save"><td><strong>Save failed</strong> / “Could not write the config file:”</td><td>MicroDrop could not write the chosen local file.</td><td>Use <strong>Save to file</strong> again and choose a writable location.</td></tr>
+  <tr id="help-push-failed"><td><strong>✗ Push failed:</strong> at the bottom of the configuration dialog</td><td>The board did not take the new configuration. The rest of the line gives the reason.</td><td>Check that the board is connected. Click <strong>Refresh from board</strong> to see what it holds now; this replaces your unsaved edits, so use <strong>Save to file</strong> first.</td></tr>
+  <tr id="help-heater-went-off"><td>The heater went off by itself</td><td>A protocol run ended or was stopped, streaming was turned off, or the board reported a fault.</td><td>Check the heat icon. If it is green, turn streaming and PID on again.</td></tr>
+  <tr id="help-stayed-hot"><td>The heater kept heating in a step without <strong>Set Temp</strong></td><td>An unchecked step leaves the last target in place.</td><td>Check <strong>Set Temp</strong> in that step and enter the lower target.</td></tr>
   <tr id="help-no-log"><td><strong>No experiment directory for heater logs; telemetry not logged</strong> in the application log</td><td>Streaming can start without a reachable experiment directory.</td><td>Check that the current experiment has a reachable folder before starting a new stream.</td></tr>
   <tr id="help-upload-invalid"><td><strong>Cannot upload</strong>, for example “Manual port mode is on but no port is selected.”</td><td>A required port or firmware path is missing or invalid.</td><td>Correct the path, select a port, or turn on <strong>Auto-detect port</strong>.</td></tr>
   <tr id="help-upload-failed"><td><strong>Upload FAILED (see the log above).</strong> or <strong>Upload CRASHED:</strong></td><td>The upload did not complete successfully.</td><td>Read the last lines in <strong>Upload log</strong>. Check the source and board connection before retrying.</td></tr>
@@ -987,9 +1001,10 @@ target 2 °C higher, use <code>x + 2</code>. The controls below model just this 
 <div class="callout warn">
 <ul>
   <li>The heater can remain hot after output is switched off. Watch the measured temperature and let the hardware cool before handling it.</li>
+  <li>Turning off the <span class="ui">Set Temp</span> tick in a later step does not cool the sample.</li>
   <li>The entry range is a software limit. Use targets suited to your board, sensors, and experiment.</li>
   <li>Turning off streaming requests all outputs off. Stopping the <span class="ui">Live</span> plot is a display action.</li>
-  <li>The controls pane can send live edits during a protocol run. Leave its setpoints alone while the protocol is driving the heater.</li>
+  <li>The controls pane sends live edits during a protocol run. Leave its setpoints alone while the protocol is driving the heater.</li>
   <li>Check the stored duty before switching from PID to manual PWM. The box can retain the last reported PID duty.</li>
   <li>Refreshing the sensor configuration replaces unsaved edits. Pushing a configuration reboots the board.</li>
 </ul>
@@ -2063,14 +2078,14 @@ Tutorial.demo("heater-wait", function (figure, T) {
     let waiting = false;
     let message;
     if (!setTemp.checked) {
-      message = "Set Temp is unchecked. The step sends no target and continues.";
+      message = "Set Temp is unchecked. The step sends nothing and continues. A target from an earlier step stays active.";
     } else if (timeout === 0) {
       message = "Target sent. A zero wait lets the step continue immediately.";
     } else if (Math.abs(reading - 40) <= 1) {
       message = "Target reached. This PID reading is inside 39–41 °C and the step continues.";
     } else if (elapsed >= timeout) {
-      message = "Protocol error. The heater did not reach 40 ± 1 °C within " + timeout +
-        " s. Last measured: " + reading + " °C.";
+      message = "Protocol error: The heater did not reach 40 ± 1 °C within " + timeout +
+        " s — last measured: tec1 " + reading + " °C (needs 39–41 °C).";
     } else {
       waiting = true;
       message = "Waiting for one PID reading from 39 to 41 °C.";
