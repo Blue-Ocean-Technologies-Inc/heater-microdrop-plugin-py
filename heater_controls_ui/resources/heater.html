@@ -736,7 +736,7 @@ table.small td { overflow-wrap: anywhere; }
 </dl></article>
 <article class="term" id="all-temperatures">
   <h3>Show all temperatures <span class="where">Show all temperatures</span></h3><p>Unfold to see the sensor names and temperatures in °C. Starts folded. This snapshot updates from plain-stream temperature reports. Use the Live plot if the snapshot stops updating during PID control.</p>
-  <dl class="facts"><dt>How to read it</dt><dd><p>A value far below zero, colder than −40 °C, means the board has no valid reading from that sensor. Check its connection. The plots leave such readings out.</p></dd>
+  <dl class="facts"><dt>How to read it</dt><dd><p>A <code>-</code> after a sensor's name means the board has no valid reading from that sensor. Check its connection. The plots leave such readings out.</p></dd>
 </dl></article>
 </section>
 
@@ -991,7 +991,7 @@ target 2 °C higher, use <code>x + 2</code>. The controls below model just this 
   <tr id="help-no-log"><td><strong>No experiment directory for heater logs; telemetry not logged</strong> in the application log</td><td>Streaming can start without a reachable experiment directory.</td><td>Check that the current experiment has a reachable folder before starting a new stream.</td></tr>
   <tr id="help-upload-invalid"><td><strong>Cannot upload</strong>, for example “Manual port mode is on but no port is selected.”</td><td>A required port or firmware path is missing or invalid.</td><td>Correct the path, select a port, or turn on <strong>Auto-detect port</strong>.</td></tr>
   <tr id="help-upload-failed"><td><strong>Upload FAILED (see the log above).</strong> or <strong>Upload CRASHED:</strong></td><td>The upload did not complete successfully.</td><td>Read the last lines in <strong>Upload log</strong>. Check the source and board connection before retrying.</td></tr>
-  <tr id="help-protocol-timeout"><td><strong>The heater did not reach</strong> the target and tolerance within the wait time</td><td>No matching PID reading arrived in range before timeout. The message gives the last readings, or says “no PID temperature reading arrived during the wait.”</td><td>If no reading arrived, check the connection and streaming. If readings arrived, compare them with the required band. Check the heater and sensors, then review the target, tolerance and wait time before rerunning.</td></tr>
+  <tr id="help-protocol-timeout"><td><strong>The heater did not reach</strong> the target and tolerance within the wait time</td><td>No matching PID reading arrived in range before timeout. The message gives the last readings, or says “no valid PID temperature reading arrived during the wait.”</td><td>If no valid reading arrived, check the board's connection, the sensor and streaming. If readings arrived, compare them with the required band. Check the heater and sensors, then review the target, tolerance and wait time before rerunning.</td></tr>
 </tbody>
 </table>
 </section>
