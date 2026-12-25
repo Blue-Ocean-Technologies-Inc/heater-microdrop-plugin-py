@@ -47,6 +47,9 @@ DEFAULT_HEATER = "tec1"
 # compensated setpoint is clamped to (see compensation.py).
 TEMPERATURE_MIN, TEMPERATURE_MAX = 0, 150
 
+# Telemetry sends sentinels at or below this (°C) for a sensor with no reading.
+INVALID_TEMP_THRESHOLD = -40
+
 # Peripheral-settings keys of the linear compensation (setpoint * rate +
 # offset) the expression replaced; read once to seed the expression.
 LEGACY_COMPENSATION_RATE_KEY = "heater_compensation_rate"
